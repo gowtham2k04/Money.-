@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Money Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --success-color: #06ffa5;
+            --danger-color: #ff006e;
+            --warning-color: #ffbe0b;
+            --dark-color: #2b2d42;
+            --light-color: #f8f9fa;
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 70px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            width: 100%;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: white;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .balance-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .balance-details {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .balance-item {
+            text-align: center;
+        }
+
+        .balance-item-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .balance-item-label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: var(--dark-color);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: var(--dark-color);
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .transaction-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            transition: var(--transition);
+        }
+
+        .transaction-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .transaction-details {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .income-icon {
+            background-color: rgba(6, 255, 165, 0.2);
+            color: var(--success-color);
+        }
+
+        .expense-icon {
+            background-color: rgba(255, 0, 110, 0.2);
+            color: var(--danger-color);
+        }
+
+        .transaction-info h4 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .transaction-info p {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .transaction-amount {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .income-amount {
+            color: var(--success-color);
+        }
+
+        .expense-amount {
+            color: var(--danger-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-around;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            color: #666;
+            cursor: pointer;
+            transition: var(--transition);
+            flex: 1;
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+
+        .nav-item i {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .nav-item span {
+            font-size: 0.8rem;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .auth-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background-color: #f1f1f1;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .auth-tab:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .auth-tab:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        .auth-tab.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--dark-color);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .toast.error {
+            background-color: var(--danger-color);
+        }
+
+        .toast.success {
+            background-color: var(--success-color);
+            color: var(--dark-color);
+        }
+
+        .toast.warning {
+            background-color: var(--warning-color);
+            color: var(--dark-color);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .date-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .date-filter button {
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .sync-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+
+        .sync-status.online {
+            background-color: rgba(6, 255, 165, 0.2);
+            color: var(--success-color);
+        }
+
+        .sync-status.offline {
+            background-color: rgba(255, 0, 110, 0.2);
+            color: var(--danger-color);
+        }
+
+        .sync-status.connecting {
+            background-color: rgba(255, 190, 11, 0.2);
+            color: var(--warning-color);
+        }
+
+        .user-indicator {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .connection-status {
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .connection-status h4 {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .connection-status p {
+            margin-bottom: 10px;
+        }
+
+        .connection-status .status-details {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .debug-panel {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .debug-panel h4 {
+            margin-bottom: 10px;
+            color: var(--dark-color);
+        }
+
+        .debug-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 0.9rem;
+        }
+
+        .debug-item span:first-child {
+            color: #666;
+        }
+
+        .debug-item span:last-child {
+            font-weight: 500;
+        }
+
+        .retry-btn {
+            background-color: var(--warning-color);
+            color: var(--dark-color);
+            margin-top: 10px;
+        }
+
+        .retry-btn:hover {
+            background-color: #ffc107;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .balance-amount {
+                font-size: 2rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .user-indicator {
+                max-width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Authentication Container -->
+    <div id="authContainer" class="auth-container">
+        <div class="auth-card card">
+            <div class="logo">
+                <i class="fas fa-wallet"></i>
+                <span>Daily Money Tracker</span>
+            </div>
+            
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="loginTab">Login</div>
+                <div class="auth-tab" id="registerTab">Register</div>
+            </div>
+            
+            <form id="authForm">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                
+                <div class="form-group" id="nameGroup" style="display: none;">
+                    <label for="displayName">Name</label>
+                    <input type="text" id="displayName">
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block" id="authBtn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="appContainer" style="display: none;">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-wallet"></i>
+                    <span>Money Tracker</span>
+                    <span class="sync-status connecting" id="syncStatus">
+                        <i class="fas fa-circle"></i> Connecting...
+                    </span>
+                </div>
+                <div class="user-info">
+                    <div class="user-indicator" id="userEmailIndicator">
+                        <i class="fas fa-user-shield"></i>
+                        <span id="currentUserEmail">Loading...</span>
+                    </div>
+                    <div class="user-avatar" id="userAvatar">U</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <!-- Connection Status Alert -->
+            <div id="connectionStatus" class="connection-status" style="display: none;">
+                <h4><i class="fas fa-wifi"></i> Connection Status</h4>
+                <p id="connectionMessage">Checking connection to Firebase...</p>
+                <div class="status-details" id="statusDetails">
+                    <div class="debug-item">
+                        <span>Network Status:</span>
+                        <span id="networkStatus">Checking...</span>
+                    </div>
+                    <div class="debug-item">
+                        <span>Firebase Status:</span>
+                        <span id="firebaseStatus">Checking...</span>
+                    </div>
+                    <div class="debug-item">
+                        <span>Auth Status:</span>
+                        <span id="authStatus">Checking...</span>
+                    </div>
+                    <div class="debug-item">
+                        <span>Last Sync:</span>
+                        <span id="lastSync">Never</span>
+                    </div>
+                </div>
+                <button class="btn retry-btn btn-block" id="retryConnection">
+                    <i class="fas fa-redo"></i> Retry Connection
+                </button>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div id="dashboardPage" class="page active">
+                <div class="card balance-card">
+                    <div class="balance-label">Current Balance</div>
+                    <div class="balance-amount" id="currentBalance">$0.00</div>
+                    <div class="balance-details">
+                        <div class="balance-item">
+                            <div class="balance-item-value" id="totalIncome">$0.00</div>
+                            <div class="balance-item-label">Income</div>
+                        </div>
+                        <div class="balance-item">
+                            <div class="balance-item-value" id="totalExpense">$0.00</div>
+                            <div class="balance-item-label">Expense</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="todayIncome">$0.00</div>
+                        <div class="stat-label">Today's Income</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="todayExpense">$0.00</div>
+                        <div class="stat-label">Today's Expense</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="weekIncome">$0.00</div>
+                        <div class="stat-label">Week's Income</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="weekExpense">$0.00</div>
+                        <div class="stat-label">Week's Expense</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-chart-line"></i>
+                        Recent Transactions
+                        <span id="loadingIndicator" style="margin-left: auto; font-size: 0.9rem; color: #666; display: none;">
+                            <i class="fas fa-sync fa-spin"></i> Loading...
+                        </span>
+                    </div>
+                    <div id="recentTransactions" class="transaction-list">
+                        <div class="empty-state">
+                            <i class="fas fa-receipt"></i>
+                            <p>No transactions yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Transaction Page -->
+            <div id="addTransactionPage" class="page">
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-plus-circle"></i>
+                        Add Transaction
+                    </div>
+                    
+                    <form id="transactionForm">
+                        <div class="form-group">
+                            <label for="transactionType">Type</label>
+                            <select id="transactionType" required>
+                                <option value="income">Income</option>
+                                <option value="expense">Expense</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="transactionAmount">Amount</label>
+                            <input type="number" id="transactionAmount" step="0.01" min="0.01" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="transactionCategory">Category</label>
+                            <select id="transactionCategory" required>
+                                <option value="">Select Category</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="transactionDescription">Description</label>
+                            <input type="text" id="transactionDescription" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="transactionDate">Date</label>
+                            <input type="date" id="transactionDate" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-save"></i> Save Transaction
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Transactions Page -->
+            <div id="transactionsPage" class="page">
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-list"></i>
+                        All Transactions
+                    </div>
+                    
+                    <div class="date-filter">
+                        <button class="btn btn-primary" id="filterToday">Today</button>
+                        <button class="btn btn-primary" id="filterWeek">This Week</button>
+                        <button class="btn btn-primary" id="filterMonth">This Month</button>
+                        <button class="btn btn-primary" id="filterAll">All</button>
+                    </div>
+                    
+                    <div id="allTransactions" class="transaction-list">
+                        <div class="empty-state">
+                            <i class="fas fa-receipt"></i>
+                            <p>No transactions yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Page -->
+            <div id="profilePage" class="page">
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-user-circle"></i>
+                        Profile
+                    </div>
+                    
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <div class="user-avatar" style="width: 80px; height: 80px; font-size: 2rem; margin: 0 auto 15px;" id="profileAvatar">U</div>
+                        <h3 id="profileName">User Name</h3>
+                        <p id="profileEmail" style="word-break: break-all;">user@example.com</p>
+                        <p style="font-size: 0.8rem; color: #666; margin-top: 10px;">
+                            <i class="fas fa-shield-alt"></i> Your data is private and secure
+                        </p>
+                    </div>
+                    
+                    <button class="btn btn-danger btn-block" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-cog"></i>
+                        Settings
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="currency">Currency</label>
+                        <select id="currency">
+                            <option value="USD">USD ($)</option>
+                            <option value="EUR">EUR (€)</option>
+                            <option value="GBP">GBP (£)</option>
+                            <option value="JPY">JPY (¥)</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-primary btn-block" id="saveSettingsBtn">
+                        <i class="fas fa-save"></i> Save Settings
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-database"></i>
+                        Data Management
+                    </div>
+                    
+                    <button class="btn btn-primary btn-block" id="exportDataBtn" style="margin-bottom: 10px;">
+                        <i class="fas fa-download"></i> Export Data
+                    </button>
+                    
+                    <button class="btn btn-danger btn-block" id="clearDataBtn">
+                        <i class="fas fa-trash"></i> Clear My Data
+                    </button>
+                </div>
+
+                <!-- Debug Panel -->
+                <div class="debug-panel">
+                    <h4><i class="fas fa-bug"></i> Debug Information</h4>
+                    <div class="debug-item">
+                        <span>App Version:</span>
+                        <span>2.0.1</span>
+                    </div>
+                    <div class="debug-item">
+                        <span>Firebase Project:</span>
+                        <span id="firebaseProject">real-time-f3536</span>
+                    </div>
+                    <div class="debug-item">
+                        <span>User ID:</span>
+                        <span id="debugUserId">Not logged in</span>
+                    </div>
+                    <div class="debug-item">
+                        <span>Local Storage:</span>
+                        <span id="localStorageStatus">Checking...</span>
+                    </div>
+                    <div class="debug-item">
+                        <span>Cache Size:</span>
+                        <span id="cacheSize">0 KB</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" data-page="dashboardPage">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </div>
+            <div class="nav-item" data-page="addTransactionPage">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add</span>
+            </div>
+            <div class="nav-item" data-page="transactionsPage">
+                <i class="fas fa-list"></i>
+                <span>History</span>
+            </div>
+            <div class="nav-item" data-page="profilePage">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyC2hoXAcPkuEFy6h4emYiilplGx8qElrnU",
+            authDomain: "real-time-f3536.firebaseapp.com",
+            projectId: "real-time-f3536",
+            storageBucket: "real-time-f3536.firebasestorage.app",
+            messagingSenderId: "170785382681",
+            appId: "1:170785382681:web:94c53347b1918525f82588",
+            measurementId: "G-J0MM5PCCGB"
+        };
+
+        // Initialize Firebase
+        let firebaseApp;
+        let auth;
+        let db;
+        let isFirebaseInitialized = false;
+        let connectionStatus = 'offline';
+
+        try {
+            firebaseApp = firebase.initializeApp(firebaseConfig);
+            auth = firebase.auth();
+            db = firebase.firestore();
+            isFirebaseInitialized = true;
+            console.log('Firebase initialized successfully');
+        } catch (error) {
+            console.error('Firebase initialization error:', error);
+            isFirebaseInitialized = false;
+        }
+
+        // App State
+        let currentUser = null;
+        let transactions = [];
+        let settings = {
+            currency: 'USD',
+            currencySymbol: '$'
+        };
+
+        // Categories
+        const incomeCategories = ['Salary', 'Freelance', 'Investment', 'Gift', 'Other'];
+        const expenseCategories = ['Food', 'Transport', 'Shopping', 'Entertainment', 'Bills', 'Healthcare', 'Other'];
+
+        // DOM Elements
+        const authContainer = document.getElementById('authContainer');
+        const appContainer = document.getElementById('appContainer');
+        const authForm = document.getElementById('authForm');
+        const loginTab = document.getElementById('loginTab');
+        const registerTab = document.getElementById('registerTab');
+        const authBtn = document.getElementById('authBtn');
+        const nameGroup = document.getElementById('nameGroup');
+        const transactionForm = document.getElementById('transactionForm');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+        const currencySelect = document.getElementById('currency');
+        const toast = document.getElementById('toast');
+        const transactionType = document.getElementById('transactionType');
+        const transactionCategory = document.getElementById('transactionCategory');
+        const transactionDate = document.getElementById('transactionDate');
+        const syncStatus = document.getElementById('syncStatus');
+        const currentUserEmail = document.getElementById('currentUserEmail');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const connectionStatusEl = document.getElementById('connectionStatus');
+        const connectionMessage = document.getElementById('connectionMessage');
+        const retryConnection = document.getElementById('retryConnection');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set today's date as default
+            transactionDate.valueAsDate = new Date();
+            
+            // Load settings from localStorage
+            loadSettings();
+            
+            // Check network status
+            updateNetworkStatus();
+            
+            // Check auth state
+            if (isFirebaseInitialized && auth) {
+                auth.onAuthStateChanged(user => {
+                    console.log('Auth state changed:', user ? user.email : 'No user');
+                    updateAuthStatus(user);
+                    if (user) {
+                        currentUser = user;
+                        console.log('Current user email:', currentUser.email);
+                        clearPreviousUserData();
+                        showApp();
+                        setTimeout(() => {
+                            loadUserData();
+                        }, 100);
+                    } else {
+                        currentUser = null;
+                        clearAllData();
+                        showAuth();
+                    }
+                });
+            } else {
+                showAuth();
+                showToast('Firebase not available. Working in offline mode.', 'warning');
+            }
+
+            // Auth tabs
+            loginTab.addEventListener('click', () => {
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                nameGroup.style.display = 'none';
+                authBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+            });
+
+            registerTab.addEventListener('click', () => {
+                registerTab.classList.add('active');
+                loginTab.classList.remove('active');
+                nameGroup.style.display = 'block';
+                authBtn.innerHTML = '<i class="fas fa-user-plus"></i> Register';
+            });
+
+            // Auth form
+            authForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const displayName = document.getElementById('displayName').value;
+                
+                if (!isFirebaseInitialized || !auth) {
+                    showToast('Firebase not available. Cannot authenticate.', 'error');
+                    return;
+                }
+                
+                if (registerTab.classList.contains('active')) {
+                    auth.createUserWithEmailAndPassword(email, password)
+                        .then(userCredential => {
+                            return userCredential.user.updateProfile({
+                                displayName: displayName || 'User'
+                            });
+                        })
+                        .then(() => {
+                            showToast('Registration successful!');
+                            authForm.reset();
+                        })
+                        .catch(error => {
+                            showToast(error.message, 'error');
+                        });
+                } else {
+                    auth.signInWithEmailAndPassword(email, password)
+                        .then(() => {
+                            showToast('Login successful!');
+                            authForm.reset();
+                        })
+                        .catch(error => {
+                            showToast(error.message, 'error');
+                        });
+                }
+            });
+
+            // Transaction form
+            transactionForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const type = transactionType.value;
+                const amount = parseFloat(document.getElementById('transactionAmount').value);
+                const category = transactionCategory.value;
+                const description = document.getElementById('transactionDescription').value;
+                const date = transactionDate.value;
+                
+                if (!currentUser || !currentUser.uid) {
+                    showToast('You must be logged in to add transactions', 'error');
+                    return;
+                }
+                
+                const transaction = {
+                    type,
+                    amount,
+                    category,
+                    description,
+                    date,
+                    timestamp: new Date().getTime(),
+                    userId: currentUser.uid
+                };
+                
+                if (isFirebaseInitialized && db && connectionStatus === 'online') {
+                    // Save to Firebase
+                    db.collection('transactions').add(transaction)
+                        .then(docRef => {
+                            showToast('Transaction saved successfully!');
+                            transactionForm.reset();
+                            transactionDate.valueAsDate = new Date();
+                            loadUserData();
+                        })
+                        .catch(error => {
+                            console.error('Error saving transaction:', error);
+                            // Fallback to localStorage
+                            saveTransactionToLocalStorage(transaction);
+                            showToast('Saved locally. Will sync when online.', 'warning');
+                            transactionForm.reset();
+                            transactionDate.valueAsDate = new Date();
+                            loadUserData();
+                        });
+                } else {
+                    // Save to localStorage only
+                    saveTransactionToLocalStorage(transaction);
+                    showToast('Transaction saved locally (offline mode)', 'success');
+                    transactionForm.reset();
+                    transactionDate.valueAsDate = new Date();
+                    loadUserData();
+                }
+            });
+
+            // Transaction type change
+            transactionType.addEventListener('change', () => {
+                updateCategoryOptions();
+            });
+
+            // Logout
+            logoutBtn.addEventListener('click', () => {
+                if (isFirebaseInitialized && auth) {
+                    auth.signOut()
+                        .then(() => {
+                            showToast('Logged out successfully!');
+                        })
+                        .catch(error => {
+                            showToast(error.message, 'error');
+                        });
+                } else {
+                    currentUser = null;
+                    showToast('Logged out successfully!');
+                    showAuth();
+                }
+            });
+
+            // Save settings
+            saveSettingsBtn.addEventListener('click', () => {
+                const currency = currencySelect.value;
+                const currencySymbols = {
+                    'USD': '$',
+                    'EUR': '€',
+                    'GBP': '£',
+                    'JPY': '¥'
+                };
+                
+                settings.currency = currency;
+                settings.currencySymbol = currencySymbols[currency];
+                
+                const settingsKey = `moneyTrackerSettings_${currentUser.uid}`;
+                localStorage.setItem(settingsKey, JSON.stringify(settings));
+                
+                updateDashboard();
+                showToast('Settings saved successfully!');
+            });
+
+            // Export data
+            document.getElementById('exportDataBtn').addEventListener('click', () => {
+                const dataStr = JSON.stringify(transactions, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                
+                const exportFileDefaultName = `money-tracker-${currentUser.email}-${new Date().toISOString().split('T')[0]}.json`;
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+                
+                showToast('Data exported successfully!');
+            });
+
+            // Clear data
+            document.getElementById('clearDataBtn').addEventListener('click', () => {
+                if (confirm('Are you sure you want to clear all your data? This cannot be undone.')) {
+                    clearUserDataFromStorage();
+                    transactions = [];
+                    updateDashboard();
+                    updateRecentTransactions();
+                    updateAllTransactions();
+                    showToast('All your data cleared successfully!');
+                }
+            });
+
+            // Retry connection
+            retryConnection.addEventListener('click', () => {
+                checkFirebaseConnection();
+            });
+
+            // Bottom navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const pageId = item.getAttribute('data-page');
+                    
+                    document.querySelectorAll('.nav-item').forEach(navItem => {
+                        navItem.classList.remove('active');
+                    });
+                    item.classList.add('active');
+                    
+                    document.querySelectorAll('.page').forEach(page => {
+                        page.classList.remove('active');
+                    });
+                    document.getElementById(pageId).classList.add('active');
+                });
+            });
+
+            // Date filters
+            document.getElementById('filterToday').addEventListener('click', () => {
+                filterTransactions('today');
+            });
+            
+            document.getElementById('filterWeek').addEventListener('click', () => {
+                filterTransactions('week');
+            });
+            
+            document.getElementById('filterMonth').addEventListener('click', () => {
+                filterTransactions('month');
+            });
+            
+            document.getElementById('filterAll').addEventListener('click', () => {
+                filterTransactions('all');
+            });
+
+            // Check online/offline status
+            window.addEventListener('online', () => {
+                updateNetworkStatus();
+                checkFirebaseConnection();
+            });
+
+            window.addEventListener('offline', () => {
+                updateNetworkStatus();
+            });
+
+            // Initialize category options
+            updateCategoryOptions();
+            
+            // Check Firebase connection
+            setTimeout(() => {
+                checkFirebaseConnection();
+            }, 1000);
+        });
+
+        // Save transaction to localStorage
+        function saveTransactionToLocalStorage(transaction) {
+            const storageKey = `moneyTrackerTransactions_${currentUser.uid}`;
+            let savedTransactions = localStorage.getItem(storageKey);
+            if (savedTransactions) {
+                transactions = JSON.parse(savedTransactions);
+            }
+            transactions.unshift(transaction);
+            localStorage.setItem(storageKey, JSON.stringify(transactions));
+        }
+
+        // Check Firebase connection
+        function checkFirebaseConnection() {
+            if (!isFirebaseInitialized) {
+                updateConnectionStatus('offline', 'Firebase not initialized');
+                return;
+            }
+            
+            updateConnectionStatus('connecting', 'Testing connection...');
+            
+            // Test Firestore connection
+            if (db) {
+                db.collection('_connection_test').limit(1).get()
+                    .then(() => {
+                        connectionStatus = 'online';
+                        updateConnectionStatus('online', 'Connected to Firebase');
+                        connectionStatusEl.style.display = 'none';
+                        syncStatus.className = 'sync-status online';
+                        syncStatus.innerHTML = '<i class="fas fa-circle"></i> Online';
+                        
+                        // Sync any pending data
+                        syncPendingData();
+                    })
+                    .catch(error => {
+                        console.error('Firebase connection test failed:', error);
+                        connectionStatus = 'offline';
+                        updateConnectionStatus('offline', 'Cannot connect to Firebase: ' + error.message);
+                        syncStatus.className = 'sync-status offline';
+                        syncStatus.innerHTML = '<i class="fas fa-circle"></i> Offline';
+                    });
+            }
+        }
+
+        // Update connection status
+        function updateConnectionStatus(status, message) {
+            connectionStatus = status;
+            connectionMessage.textContent = message;
+            
+            document.getElementById('networkStatus').textContent = navigator.onLine ? 'Online' : 'Offline';
+            document.getElementById('firebaseStatus').textContent = isFirebaseInitialized ? 'Initialized' : 'Not Initialized';
+            document.getElementById('authStatus').textContent = currentUser ? 'Logged In' : 'Not Logged In';
+            document.getElementById('lastSync').textContent = new Date().toLocaleTimeString();
+        }
+
+        // Update network status
+        function updateNetworkStatus() {
+            if (navigator.onLine) {
+                document.getElementById('networkStatus').textContent = 'Online';
+            } else {
+                document.getElementById('networkStatus').textContent = 'Offline';
+                updateConnectionStatus('offline', 'Network is offline');
+            }
+        }
+
+        // Update auth status
+        function updateAuthStatus(user) {
+            document.getElementById('authStatus').textContent = user ? 'Logged In' : 'Not Logged In';
+            if (user) {
+                document.getElementById('debugUserId').textContent = user.uid.substring(0, 8) + '...';
+            } else {
+                document.getElementById('debugUserId').textContent = 'Not logged in';
+            }
+        }
+
+        // Sync pending data
+        function syncPendingData() {
+            if (!currentUser || connectionStatus !== 'online') return;
+            
+            const storageKey = `moneyTrackerTransactions_${currentUser.uid}`;
+            const savedTransactions = localStorage.getItem(storageKey);
+            
+            if (savedTransactions) {
+                const localTransactions = JSON.parse(savedTransactions);
+                let syncedCount = 0;
+                
+                localTransactions.forEach(transaction => {
+                    if (!transaction.synced) {
+                        db.collection('transactions').add(transaction)
+                            .then(() => {
+                                transaction.synced = true;
+                                syncedCount++;
+                                if (syncedCount > 0) {
+                                    showToast(`Synced ${syncedCount} transactions to Firebase`, 'success');
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Sync error:', error);
+                            });
+                    }
+                });
+            }
+        }
+
+        // Clear previous user's data
+        function clearPreviousUserData() {
+            transactions = [];
+            updateDashboard();
+            updateRecentTransactions();
+            updateAllTransactions();
+        }
+
+        // Clear all data
+        function clearAllData() {
+            transactions = [];
+            updateDashboard();
+            updateRecentTransactions();
+            updateAllTransactions();
+        }
+
+        // Clear user data from localStorage
+        function clearUserDataFromStorage() {
+            const keysToRemove = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('moneyTracker')) {
+                    keysToRemove.push(key);
+                }
+            }
+            keysToRemove.forEach(key => localStorage.removeItem(key));
+        }
+
+        // Load settings
+        function loadSettings() {
+            if (currentUser) {
+                const settingsKey = `moneyTrackerSettings_${currentUser.uid}`;
+                const savedSettings = localStorage.getItem(settingsKey);
+                if (savedSettings) {
+                    settings = JSON.parse(savedSettings);
+                    currencySelect.value = settings.currency;
+                }
+            }
+            
+            // Update debug info
+            updateDebugInfo();
+        }
+
+        // Update debug info
+        function updateDebugInfo() {
+            const storageKey = `moneyTrackerTransactions_${currentUser ? currentUser.uid : 'guest'}`;
+            const savedData = localStorage.getItem(storageKey);
+            const size = savedData ? new Blob([savedData]).size : 0;
+            
+            document.getElementById('localStorageStatus').textContent = savedData ? 'Available' : 'Empty';
+            document.getElementById('cacheSize').textContent = (size / 1024).toFixed(2) + ' KB';
+        }
+
+        // Show auth screen
+        function showAuth() {
+            authContainer.style.display = 'flex';
+            appContainer.style.display = 'none';
+        }
+
+        // Show app screen
+        function showApp() {
+            authContainer.style.display = 'none';
+            appContainer.style.display = 'block';
+            
+            if (!currentUser || !currentUser.email) {
+                console.error('No user data available');
+                return;
+            }
+            
+            const displayName = currentUser.displayName || 'User';
+            const userEmail = currentUser.email;
+            
+            // Update all user-related elements
+            try {
+                const userNameEl = document.getElementById('userName');
+                if (userNameEl) userNameEl.textContent = displayName;
+                
+                const userAvatarEl = document.getElementById('userAvatar');
+                if (userAvatarEl) userAvatarEl.textContent = displayName.charAt(0).toUpperCase();
+                
+                if (currentUserEmail) {
+                    currentUserEmail.textContent = userEmail;
+                }
+                
+                const profileNameEl = document.getElementById('profileName');
+                if (profileNameEl) profileNameEl.textContent = displayName;
+                
+                const profileEmailEl = document.getElementById('profileEmail');
+                if (profileEmailEl) {
+                    profileEmailEl.textContent = userEmail;
+                }
+                
+                const profileAvatarEl = document.getElementById('profileAvatar');
+                if (profileAvatarEl) profileAvatarEl.textContent = displayName.charAt(0).toUpperCase();
+                
+                console.log('All UI elements updated with user data');
+            } catch (error) {
+                console.error('Error updating UI:', error);
+            }
+        }
+
+        // Load user data
+        function loadUserData() {
+            if (!currentUser) return;
+            
+            console.log('Loading data for user:', currentUser.email);
+            loadingIndicator.style.display = 'inline';
+            
+            // Try to load from Firebase first
+            if (isFirebaseInitialized && db && connectionStatus === 'online') {
+                db.collection('transactions')
+                    .where('userId', '==', currentUser.uid)
+                    .orderBy('timestamp', 'desc')
+                    .get()
+                    .then(snapshot => {
+                        transactions = [];
+                        snapshot.forEach(doc => {
+                            transactions.push({
+                                id: doc.id,
+                                ...doc.data(),
+                                synced: true
+                            });
+                        });
+                        
+                        console.log('Loaded', transactions.length, 'transactions from Firebase');
+                        
+                        // Save to localStorage
+                        const storageKey = `moneyTrackerTransactions_${currentUser.uid}`;
+                        localStorage.setItem(storageKey, JSON.stringify(transactions));
+                        
+                        updateDashboard();
+                        updateRecentTransactions();
+                        updateAllTransactions();
+                        loadingIndicator.style.display = 'none';
+                    })
+                    .catch(error => {
+                        console.error('Error loading from Firebase:', error);
+                        loadFromLocalStorage();
+                    });
+            } else {
+                loadFromLocalStorage();
+            }
+        }
+
+        // Load from localStorage
+        function loadFromLocalStorage() {
+            const storageKey = `moneyTrackerTransactions_${currentUser.uid}`;
+            const savedTransactions = localStorage.getItem(storageKey);
+            
+            if (savedTransactions) {
+                transactions = JSON.parse(savedTransactions);
+                console.log('Loaded', transactions.length, 'transactions from localStorage');
+            } else {
+                transactions = [];
+            }
+            
+            updateDashboard();
+            updateRecentTransactions();
+            updateAllTransactions();
+            loadingIndicator.style.display = 'none';
+            
+            if (connectionStatus === 'offline') {
+                showToast('Using cached data. Working offline.', 'warning');
+            }
+        }
+
+        // Update category options
+        function updateCategoryOptions() {
+            const type = transactionType.value;
+            const categories = type === 'income' ? incomeCategories : expenseCategories;
+            
+            transactionCategory.innerHTML = '<option value="">Select Category</option>';
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                transactionCategory.appendChild(option);
+            });
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const weekStart = new Date(today);
+            weekStart.setDate(today.getDate() - today.getDay());
+            
+            let totalIncome = 0;
+            let totalExpense = 0;
+            let todayIncome = 0;
+            let todayExpense = 0;
+            let weekIncome = 0;
+            let weekExpense = 0;
+            
+            transactions.forEach(transaction => {
+                const transactionDate = new Date(transaction.date);
+                const amount = transaction.amount;
+                
+                if (transaction.type === 'income') {
+                    totalIncome += amount;
+                    
+                    if (transactionDate >= today) {
+                        todayIncome += amount;
+                    }
+                    
+                    if (transactionDate >= weekStart) {
+                        weekIncome += amount;
+                    }
+                } else {
+                    totalExpense += amount;
+                    
+                    if (transactionDate >= today) {
+                        todayExpense += amount;
+                    }
+                    
+                    if (transactionDate >= weekStart) {
+                        weekExpense += amount;
+                    }
+                }
+            });
+            
+            const balance = totalIncome - totalExpense;
+            
+            document.getElementById('currentBalance').textContent = formatCurrency(balance);
+            document.getElementById('totalIncome').textContent = formatCurrency(totalIncome);
+            document.getElementById('totalExpense').textContent = formatCurrency(totalExpense);
+            document.getElementById('todayIncome').textContent = formatCurrency(todayIncome);
+            document.getElementById('todayExpense').textContent = formatCurrency(todayExpense);
+            document.getElementById('weekIncome').textContent = formatCurrency(weekIncome);
+            document.getElementById('weekExpense').textContent = formatCurrency(weekExpense);
+        }
+
+        // Update recent transactions
+        function updateRecentTransactions() {
+            const recentTransactionsEl = document.getElementById('recentTransactions');
+            
+            if (transactions.length === 0) {
+                recentTransactionsEl.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p>No transactions yet</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const recentTransactions = transactions.slice(0, 5);
+            
+            recentTransactionsEl.innerHTML = recentTransactions.map(transaction => `
+                <div class="transaction-item">
+                    <div class="transaction-details">
+                        <div class="transaction-icon ${transaction.type === 'income' ? 'income-icon' : 'expense-icon'}">
+                            <i class="fas fa-${transaction.type === 'income' ? 'arrow-down' : 'arrow-up'}"></i>
+                        </div>
+                        <div class="transaction-info">
+                            <h4>${transaction.description}</h4>
+                            <p>${transaction.category} • ${formatDate(transaction.date)}</p>
+                        </div>
+                    </div>
+                    <div class="transaction-amount ${transaction.type === 'income' ? 'income-amount' : 'expense-amount'}">
+                        ${transaction.type === 'income' ? '+' : '-'}${formatCurrency(transaction.amount)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update all transactions
+        function updateAllTransactions() {
+            const allTransactionsEl = document.getElementById('allTransactions');
+            
+            if (transactions.length === 0) {
+                allTransactionsEl.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p>No transactions yet</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            allTransactionsEl.innerHTML = transactions.map(transaction => `
+                <div class="transaction-item">
+                    <div class="transaction-details">
+                        <div class="transaction-icon ${transaction.type === 'income' ? 'income-icon' : 'expense-icon'}">
+                            <i class="fas fa-${transaction.type === 'income' ? 'arrow-down' : 'arrow-up'}"></i>
+                        </div>
+                        <div class="transaction-info">
+                            <h4>${transaction.description}</h4>
+                            <p>${transaction.category} • ${formatDate(transaction.date)}</p>
+                        </div>
+                    </div>
+                    <div class="transaction-amount ${transaction.type === 'income' ? 'income-amount' : 'expense-amount'}">
+                        ${transaction.type === 'income' ? '+' : '-'}${formatCurrency(transaction.amount)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter transactions
+        function filterTransactions(period) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const weekStart = new Date(today);
+            weekStart.setDate(today.getDate() - today.getDay());
+            
+            const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+            
+            let filteredTransactions = [];
+            
+            switch (period) {
+                case 'today':
+                    filteredTransactions = transactions.filter(transaction => {
+                        const transactionDate = new Date(transaction.date);
+                        return transactionDate >= today;
+                    });
+                    break;
+                case 'week':
+                    filteredTransactions = transactions.filter(transaction => {
+                        const transactionDate = new Date(transaction.date);
+                        return transactionDate >= weekStart;
+                    });
+                    break;
+                case 'month':
+                    filteredTransactions = transactions.filter(transaction => {
+                        const transactionDate = new Date(transaction.date);
+                        return transactionDate >= monthStart;
+                    });
+                    break;
+                case 'all':
+                default:
+                    filteredTransactions = transactions;
+                    break;
+            }
+            
+            const allTransactionsEl = document.getElementById('allTransactions');
+            
+            if (filteredTransactions.length === 0) {
+                allTransactionsEl.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p>No transactions found</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            allTransactionsEl.innerHTML = filteredTransactions.map(transaction => `
+                <div class="transaction-item">
+                    <div class="transaction-details">
+                        <div class="transaction-icon ${transaction.type === 'income' ? 'income-icon' : 'expense-icon'}">
+                            <i class="fas fa-${transaction.type === 'income' ? 'arrow-down' : 'arrow-up'}"></i>
+                        </div>
+                        <div class="transaction-info">
+                            <h4>${transaction.description}</h4>
+                            <p>${transaction.category} • ${formatDate(transaction.date)}</p>
+                        </div>
+                    </div>
+                    <div class="transaction-amount ${transaction.type === 'income' ? 'income-amount' : 'expense-amount'}">
+                        ${transaction.type === 'income' ? '+' : '-'}${formatCurrency(transaction.amount)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            return `${settings.currencySymbol}${amount.toFixed(2)}`;
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const options = { month: 'short', day: 'numeric', year: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            toast.textContent = message;
+            toast.className = 'toast show ' + type;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
